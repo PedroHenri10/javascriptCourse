@@ -15,9 +15,17 @@ h1 {
   margin: 0;
 }
 
+.carousel-category {
+  margin: 0;
+}
+
+.carousel-category h2 {
+  margin: 12px 20px 0;
+}
+
 .carousel {
   position: relative;
-  padding: 20px;
+  padding: 12px 20px;
 }
 
 .carousel h2 {
@@ -37,17 +45,27 @@ h1 {
 
 .card {
   background-color: #1f1f1f;
-  margin-right: 10px;
+  width: 320px;
+  margin-right: 12px;
   border-radius: 8px;
   overflow: hidden;
-  min-width: 200px;
-  flex: 0 0 auto;
+  flex: 0 0 320px;
   box-shadow: 0 4px 8px rgba(0,0,0,0.4);
 }
 
 .card img {
   width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
   display: block;
+  background: #141414;
+}
+
+@media (max-width: 480px) {
+  .card {
+    width: 260px;
+    flex-basis: 260px;
+  }
 }
 
 .card-info {
