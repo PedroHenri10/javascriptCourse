@@ -8,7 +8,7 @@ const getUser = async () => {
     const {phone, email} = person;
     const {large: image} = person.picture
     const {password} = person.login
-    const {first, test} = person.name;
+    const {first, last} = person.name;
     const {
         dob: {age},
     } = person;
