@@ -1,70 +1,72 @@
-// global imports
-import '../toggleSidebar.js';
-import '../cart/toggleCart.js';
-import '../cart/setupCart.js';
-// specific
-import { addToCart } from '../cart/setupCart.js';
-import { singleProductUrl, getElement, formatPrice } from '../utils.js';
+const formatPrice = (price) =>
+  new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
+    .format((price / 100).toFixed(2));
 
-// selections
-const loading = getElement('.page-loading');
-const centerDOM = getElement('.single-product-center');
-const pageTitleDOM = getElement('.page-hero-title');
-const imgDOM = getElement('.single-product-img');
-const titleDOM = getElement('.single-product-title');
-const companyDOM = getElement('.single-product-company');
-const priceDOM = getElement('.single-product-price');
-const colorsDOM = getElement('.single-product-colors');
-const descDOM = getElement('.single-product-desc');
-const cartBtn = getElement('.addToCartBtn');
+window.addEventListener('DOMContentLoaded', async () => {
+  const loading = document.querySelector('.page-loading');
+  const center = document.querySelector('.single-product-center');
+  const pageTitle = document.querySelector('.page-hero-title');
+  const image = document.querySelector('.single-product-img');
+  const title = document.querySelector('.single-product-title');
+  const company = document.querySelector('.single-product-company');
+  const price = document.querySelector('.single-product-price');
+  const colors = document.querySelector('.single-product-colors');
+  const description = document.querySelector('.single-product-desc');
+  const cartButton = document.querySelector('.addToCartBtn');
+  const sidebar = document.querySelector('.sidebar-overlay');
+  const cart = document.querySelector('.cart-overlay');
 
-// cart product
-let productID;
+  document.querySelector('.toggle-nav')?.addEventListener('click', () => sidebar.classList.add('show'));
+  document.querySelector('.sidebar-close')?.addEventListener('click', () => sidebar.classList.remove('show'));
+  document.querySelector('.toggle-cart')?.addEventListener('click', () => cart.classList.add('show'));
+  document.querySelector('.cart-close')?.addEventListener('click', () => cart.classList.remove('show'));
 
-// show product when page loads
-window.addEventListener('DOMContentLoaded', async function() {
-  const urlID = window.location.search;
-  try{
-  const response = await fetch(`${singleProductUrl}${urlID}`)
-  if(response.status >= 200 && response.status <= 299){
-    const product = await response.json()
-    //grab data
-    const {id, fields} = product;
-    productID = id;
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get('id');
+    if (!id) throw new Error('Missing product id');
 
-    const {name, company, price, colors, description} = fields;
-    const image = fields.image[0].thumbnails.large.url;
+    const response = await fetch(`https://www.course-api.com/javascript-store-single-product?id=${encodeURIComponent(id)}`);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
-    //set values
+    const product = await response.json();
+    const fields = product.fields;
 
-    document.title = `${name.toUpperCase()} | confy`;
-    pageTitleDOM.textContent = `Home / ${name}`;
-      imgDOM.src = image;
-      titleDOM.textContent = name;
-      companyDOM.textContent = `by ${company}`;
-      priceDOM.textContent = formatPrice(price);
-      descDOM.textContent = description;
-      colors.forEach((color) => {
-        const span = document.createElement('span');
-        span.classList.add('product-color');
-        span.style.backgroundColor = `${color}`;
-        colorsDOM.appendChild(span);
-      });
+    document.title = `${fields.name.toUpperCase()} | Comfy`;
+    pageTitle.textContent = `Home / ${fields.name}`;
+    image.src = fields.image[0].thumbnails.large.url;
+    image.alt = fields.name;
+    title.textContent = fields.name;
+    company.textContent = `by ${fields.company}`;
+    price.textContent = formatPrice(fields.price);
+    description.textContent = fields.description;
+    colors.innerHTML = fields.colors.map((color) =>
+      `<span class="product-color" style="background-color:${color}"></span>`).join('');
 
-  }else{
-    console.log(response.status, response.statusText);
-    centerDOM.innerHTML = `<div>
-    <h3 class="error">sorry, something went wrong</h3>
-    <a href="index.html" class="btn">back home</a>
-    </div> `;
+    cartButton.dataset.id = product.id;
+    cartButton.addEventListener('click', () => {
+      const cartItems = JSON.parse(localStorage.getItem('cart') || '[]');
+      const existing = cartItems.find((item) => item.id === product.id);
+
+      if (existing) {
+        existing.amount += 1;
+      } else {
+        cartItems.push({
+          id: product.id,
+          name: fields.name,
+          price: fields.price,
+          image: fields.image[0].thumbnails.large.url,
+          amount: 1,
+        });
+      }
+
+      localStorage.setItem('cart', JSON.stringify(cartItems));
+      cart.classList.add('show');
+    });
+  } catch (error) {
+    console.error(error);
+    center.innerHTML = '<div><h3 class="error">Sorry, something went wrong.</h3><a href="index.html" class="btn">Back home</a></div>';
+  } finally {
+    loading.style.display = 'none';
   }
-  } catch (error){
-        console.log(error);
-  }
-  
-  loading.style.display = 'none';
-});
-
-cartBtn.addEventListener('click', function(){
-  addToCart(productID);
 });
